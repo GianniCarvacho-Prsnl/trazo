@@ -7,6 +7,12 @@ final class WelcomeWindow {
     var onDemo: (() -> Void)?
     private let information = label("", size: 12, color: .secondaryLabelColor)
     private var captureButton: ActionButton!
+    private let hideAfterCopyKey = "hideWindowAfterCopy"
+    private lazy var dismissAfterCopy = ActionButton(title: "Cerrar y no volver a mostrar al copiar") { [weak self] in
+        guard let self else { return }
+        UserDefaults.standard.set(true, forKey: hideAfterCopyKey)
+        window.close()
+    }
 
     init() {
         window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 610, height: 465),
@@ -58,12 +64,12 @@ final class WelcomeWindow {
         let actions = NSStackView(views: [captureButton, demo])
         actions.spacing = 12
 
-        information.stringValue = "⌘⇧2 desde cualquier app  ·  Las imágenes se quedan en tu Mac."
         information.maximumNumberOfLines = 2
         let privacy = label("macOS pedirá permiso para capturar la pantalla al usar Nueva captura.",
                             size: 11, color: .tertiaryLabelColor)
 
-        let stack = NSStackView(views: [brand, title, subtitle, features, actions, information, privacy])
+        dismissAfterCopy.isHidden = true
+        let stack = NSStackView(views: [brand, title, subtitle, features, actions, information, dismissAfterCopy, privacy])
         stack.orientation = .vertical; stack.alignment = .leading; stack.spacing = 19
         stack.setCustomSpacing(25, after: brand)
         stack.setCustomSpacing(8, after: title)
@@ -79,8 +85,14 @@ final class WelcomeWindow {
         ])
     }
 
-    func show(message: String? = nil) {
-        if let message { information.stringValue = message }
+    func showAfterCopy() {
+        guard !UserDefaults.standard.bool(forKey: hideAfterCopyKey) else { return }
+        show(message: "Imagen copiada. Pégala con ⌘V donde quieras.", afterCopy: true)
+    }
+
+    func show(message: String? = nil, afterCopy: Bool = false) {
+        dismissAfterCopy.isHidden = !afterCopy
+        information.stringValue = message ?? "⌘⇧2 desde cualquier app  ·  Las imágenes se quedan en tu Mac."
         window.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
     }

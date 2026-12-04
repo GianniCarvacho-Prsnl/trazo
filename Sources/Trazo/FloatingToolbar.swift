@@ -1,6 +1,13 @@
 import AppKit
 import CaptureCore
 
+private final class ToolbarBackgroundView: NSVisualEffectView {
+    override func resetCursorRects() {
+        super.resetCursorRects()
+        addCursorRect(visibleRect, cursor: .arrow)
+    }
+}
+
 @MainActor
 final class FloatingToolbar {
     let view: NSVisualEffectView
@@ -17,13 +24,11 @@ final class FloatingToolbar {
     private var swatches: [ColorSwatch] = []
     private var undoButton: ActionButton!
     private var redoButton: ActionButton!
-    private var widthButton: ActionButton!
-    private var widthIndex = 1
-    private let widths: [CGFloat] = [2, 4, 7]
+    private let widthLabel = label("", size: 11)
     private let dimensions = label("", size: 11, color: .secondaryLabelColor)
 
-    init(isDemo: Bool) {
-        let background = NSVisualEffectView(frame: NSRect(x: 0, y: 0, width: 748, height: 100))
+    init(isDemo: Bool, lineWidth: CGFloat) {
+        let background = ToolbarBackgroundView(frame: NSRect(x: 0, y: 0, width: 748, height: 100))
         view = background
         background.appearance = NSAppearance(named: .darkAqua)
         background.material = .hudWindow
@@ -56,15 +61,17 @@ final class FloatingToolbar {
             top.addArrangedSubview(swatch)
         }
         top.addArrangedSubview(separator())
-        widthButton = ActionButton(title: "4 pt", symbol: "lineweight") { [weak self] in
-            guard let self else { return }
-            widthIndex = (widthIndex + 1) % widths.count
-            let width = widths[widthIndex]
-            widthButton.title = "\(Int(width)) pt"
-            onWidth?(width)
-        }
-        widthButton.toolTip = "Cambiar grosor: fino, medio o grueso"
-        top.addArrangedSubview(widthButton)
+        let slider = NSSlider(value: lineWidth, minValue: 2, maxValue: 7,
+                              target: self, action: #selector(changeWidth(_:)))
+        slider.numberOfTickMarks = 6
+        slider.allowsTickMarkValuesOnly = true
+        slider.isContinuous = true
+        slider.toolTip = "Grosor del trazo"
+        slider.setAccessibilityLabel("Grosor del trazo en puntos")
+        slider.widthAnchor.constraint(equalToConstant: 96).isActive = true
+        widthLabel.stringValue = "\(Int(lineWidth)) pt"
+        top.addArrangedSubview(slider)
+        top.addArrangedSubview(widthLabel)
         top.addArrangedSubview(separator())
         undoButton = ActionButton(symbol: "arrow.uturn.backward") { [weak self] in self?.onUndo?() }
         undoButton.toolTip = "Deshacer (⌘Z)"; undoButton.setAccessibilityLabel("Deshacer")
@@ -100,6 +107,11 @@ final class FloatingToolbar {
             top.widthAnchor.constraint(equalTo: stack.widthAnchor),
             bottom.widthAnchor.constraint(equalTo: stack.widthAnchor)
         ])
+    }
+
+    @objc private func changeWidth(_ slider: NSSlider) {
+        widthLabel.stringValue = "\(slider.integerValue) pt"
+        onWidth?(CGFloat(slider.integerValue))
     }
 
     func update(tool: DrawingTool, color: InkColor, document: AnnotationDocument, size: CGSize) {

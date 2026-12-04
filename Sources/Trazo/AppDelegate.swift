@@ -145,7 +145,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         activeView = view
         for overlay in overlays where overlay.view !== view { overlay.window.orderOut(nil) }
         if toolbar == nil {
-            let toolbar = FloatingToolbar(isDemo: view.snapshot.isDemo)
+            let toolbar = FloatingToolbar(isDemo: view.snapshot.isDemo, lineWidth: view.lineWidth)
             toolbar.onTool = { [weak self] tool in
                 self?.activeView?.commitText(); self?.activeView?.tool = tool; self?.updateToolbar()
             }
@@ -184,7 +184,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if let tiff { pasteboard.setData(tiff, forType: .tiff) }
         guard wrotePNG else { showExportError(CaptureFailure.clipboard); return }
         cancelCapture()
-        welcome.show(message: "Imagen copiada. Pégala con ⌘V donde quieras.")
+        welcome.showAfterCopy()
     }
 
     private func saveSelection() {

@@ -14,7 +14,7 @@ https://github.com/user-attachments/assets/3334487e-a7f3-45ef-a352-12271614372d
 
 - Selección rectangular ajustable, con dimensiones en píxeles.
 - Lápiz, resaltador, flechas, líneas, rectángulos, elipses y texto.
-- Cinco colores y tres grosores.
+- Cinco colores y un deslizador horizontal de grosor de 2 a 7 pt.
 - Deshacer y rehacer.
 - Copia al portapapeles en PNG/TIFF y guardado local en PNG.
 - Activación desde la barra de menús o con **⌘⇧2**.
@@ -22,7 +22,11 @@ https://github.com/user-attachments/assets/3334487e-a7f3-45ef-a352-12271614372d
 
 ## Descargar
 
-La [primera prerelease v0.1.0](https://github.com/GianniCarvacho-Prsnl/trazo/releases/tag/v0.1.0) incluye un ZIP de la aplicación para **Apple Silicon** con macOS 14+. Es una versión de prueba con firma ad hoc, todavía sin notarización; Gatekeeper puede impedir abrir el archivo descargado. Puedes compilar desde el código siguiendo los pasos de abajo.
+**[Descargar Trazo v0.1.1 para Apple Silicon](https://github.com/GianniCarvacho-Prsnl/trazo/releases/download/v0.1.1/Trazo-v0.1.1-macos-arm64.zip)**. Requiere un Mac con chip M1 o posterior y macOS 14 o posterior.
+
+1. Descomprime el ZIP, arrastra **Trazo.app** a **Aplicaciones** y ábrela desde allí.
+2. Esta versión de prueba usa firma ad hoc y carece de notarización. Si macOS bloquea la primera apertura, puedes autorizar esta copia desde **Configuración del Sistema → Privacidad y seguridad → Abrir de todos modos**. [Guía de Apple](https://support.apple.com/es-cl/guide/mac-help/mh40617/mac)
+3. Pulsa **Nueva captura** y concede a Trazo el permiso de grabación de pantalla. Si macOS pide cerrar y volver a abrir la app, acepta y repite la captura.
 
 ## Compilar y abrir
 
@@ -41,7 +45,7 @@ Para preparar un ZIP y su checksum SHA-256 después de compilar:
 bash scripts/package-release.sh --skip-build
 ```
 
-Los archivos se guardan en `build/releases/`. Las [notas de v0.1.0](docs/releases/v0.1.0.md) documentan el alcance probado y las limitaciones.
+Los archivos se guardan en `build/releases/`. Las [notas de v0.1.1](docs/releases/v0.1.1.md) describen los cambios y cómo verificar la descarga.
 
 Para probar:
 
@@ -49,6 +53,8 @@ Para probar:
 2. Arrastra para seleccionar un área en una pantalla.
 3. Escoge una herramienta y dibuja dentro del recorte. Con Texto, haz clic, escribe y pulsa Enter.
 4. Usa **Copiar** o **Guardar**. Escape cierra la captura; dentro de un campo de texto, descarta primero ese texto.
+
+Después de copiar, pulsa **Cerrar y no volver a mostrar al copiar** si prefieres que las próximas capturas vayan directamente al portapapeles. Trazo recuerda la opción al reiniciar.
 
 La captura real necesita el permiso de **Grabación de pantalla** de macOS para Trazo. La app explica cómo abrir Ajustes del Sistema si el permiso está denegado. Después de concederlo, macOS puede requerir cerrar y volver a abrir Trazo. Las imágenes se procesan localmente.
 
