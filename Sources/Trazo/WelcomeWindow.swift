@@ -28,10 +28,10 @@ final class WelcomeWindow {
 
         let brand = NSStackView()
         brand.orientation = .horizontal; brand.spacing = 10
-        let icon = NSImageView(image: NSImage(systemSymbolName: "viewfinder", accessibilityDescription: nil)!)
-        icon.contentTintColor = NSColor(srgbRed: 0.68, green: 0.59, blue: 1, alpha: 1)
-        icon.widthAnchor.constraint(equalToConstant: 26).isActive = true
-        icon.heightAnchor.constraint(equalToConstant: 26).isActive = true
+        let icon = NSImageView(image: NSApp.applicationIconImage)
+        icon.imageScaling = .scaleProportionallyUpOrDown
+        icon.widthAnchor.constraint(equalToConstant: 38).isActive = true
+        icon.heightAnchor.constraint(equalToConstant: 38).isActive = true
         brand.addArrangedSubview(icon)
         brand.addArrangedSubview(label("trazo", size: 23, weight: .bold))
         brand.addArrangedSubview(label("  CAPTURA Y ANOTA", size: 10, weight: .semibold, color: .secondaryLabelColor))
@@ -65,7 +65,7 @@ final class WelcomeWindow {
         actions.spacing = 12
 
         information.maximumNumberOfLines = 2
-        let privacy = label("macOS pedirá permiso para capturar la pantalla al usar Nueva captura.",
+        let privacy = label("Puedes probar el editor antes de conceder acceso a la pantalla.",
                             size: 11, color: .tertiaryLabelColor)
 
         dismissAfterCopy.isHidden = true

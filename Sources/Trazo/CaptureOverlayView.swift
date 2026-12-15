@@ -11,7 +11,7 @@ final class CaptureOverlayView: NSView, NSTextFieldDelegate {
     let snapshot: ScreenSnapshot
     var selection: CGRect?
     private(set) var document = AnnotationDocument()
-    var tool: DrawingTool = .arrow { didSet { updateCursor(); needsDisplay = true } }
+    var tool: DrawingTool = .select { didSet { updateCursor(); needsDisplay = true } }
     var color = InkColor.palette[0]
     var lineWidth: CGFloat = 4
     var onSelection: (() -> Void)?

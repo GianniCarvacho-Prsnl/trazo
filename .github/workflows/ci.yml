@@ -26,7 +26,15 @@ jobs:
         run: swift --version
       - name: Test capture and annotation core
         run: bash scripts/test.sh
-      - name: Build application
-        run: bash scripts/build-app.sh
-      - name: Verify release packaging
-        run: bash scripts/package-release.sh --skip-build
+      - name: Build universal app, DMG and ZIP
+        run: bash scripts/package-release.sh
+      - name: Verify checksums and mounted installer
+        working-directory: build/releases
+        run: |
+          shasum -a 256 -c *.sha256
+          mount_dir=$(mktemp -d)
+          hdiutil attach -readonly -nobrowse -mountpoint "$mount_dir" *-universal.dmg
+          trap 'hdiutil detach "$mount_dir"' EXIT
+          test "$(readlink "$mount_dir/Applications")" = /Applications
+          codesign --verify --all-architectures --strict "$mount_dir/Trazo.app"
+          lipo "$mount_dir/Trazo.app/Contents/MacOS/Trazo" -verify_arch arm64 x86_64

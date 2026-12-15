@@ -1,8 +1,17 @@
 # Validación local
 
-Fecha: 15 de octubre de 2026. macOS 15.7.4, Apple Silicon, Swift 6.2.1.
+## Distribución local 0.2.0 · 14 de diciembre de 2026
 
-## Completado
+- Pasaron las ocho pruebas del núcleo. El empaquetado detectó y rechazó una copia local con metadatos de la versión anterior.
+- Se verificaron las sumas SHA-256 del DMG y el ZIP. El DMG se montó en modo de solo lectura y se comprobó que el enlace a Aplicaciones apunta a `/Applications`.
+- Se copió la app desde el DMG a un directorio temporal y se comparó su contenido con el ZIP extraído. Ambas copias coincidieron y la firma local pasó la verificación para las dos arquitecturas.
+- La app copiada arrancó en Apple Silicon y en modo Intel mediante Rosetta. Quedan pendientes las pruebas en hardware Intel y de la primera apertura tras descargar esta versión de internet.
+
+## Validación inicial · 15 de octubre de 2026
+
+macOS 15.7.4, Apple Silicon, Swift 6.2.1.
+
+### Completado
 
 - `bash scripts/test.sh`: ocho pruebas Swift Testing correctas.
 - `bash scripts/build-app.sh`: build release y empaquetado de `build/Trazo.app`.
@@ -36,7 +45,7 @@ La copia al portapapeles está implementada en PNG y TIFF. Se observó una confi
 - Todas las combinaciones de pantallas físicas, posiciones, escalas, Spaces y apps a pantalla completa.
 - Arrastre y redimensionado del recorte en sesiones reales extensas.
 - Flujo de permisos revocados, pantalla desconectada, suspensión y errores de escritura reales.
-- Binario Intel/universal, Developer ID y notarización.
+- Firma con Developer ID y notarización.
 
 ## Límites actuales
 

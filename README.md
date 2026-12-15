@@ -1,6 +1,6 @@
 # Trazo
 
-Aplicación independiente de captura y anotación para **macOS 14 o posterior**. Primera versión local: selecciona una región, añade marcas y copia o guarda el resultado. Trazo es el nombre de trabajo del proyecto.
+Trazo es una aplicación de la barra de menús para **macOS 14 o posterior**. Selecciona un área, añade anotaciones y copia o guarda la imagen. Las capturas se procesan en tu Mac.
 
 ## Demo
 
@@ -22,10 +22,12 @@ https://github.com/user-attachments/assets/3334487e-a7f3-45ef-a352-12271614372d
 
 ## Descargar
 
-**[Descargar Trazo v0.1.1 para Apple Silicon](https://github.com/GianniCarvacho-Prsnl/trazo/releases/download/v0.1.1/Trazo-v0.1.1-macos-arm64.zip)**. Requiere un Mac con chip M1 o posterior y macOS 14 o posterior.
+**[Descargar Trazo 0.2.0 para Mac (DMG)](https://github.com/GianniCarvacho-Prsnl/trazo/releases/download/v0.2.0/Trazo-v0.2.0-macos-universal.dmg)** · [ZIP](https://github.com/GianniCarvacho-Prsnl/trazo/releases/download/v0.2.0/Trazo-v0.2.0-macos-universal.zip) · [Notas y archivos de verificación](https://github.com/GianniCarvacho-Prsnl/trazo/releases/tag/v0.2.0)
 
-1. Descomprime el ZIP, arrastra **Trazo.app** a **Aplicaciones** y ábrela desde allí.
-2. Esta versión de prueba usa firma ad hoc y carece de notarización. Si macOS bloquea la primera apertura, puedes autorizar esta copia desde **Configuración del Sistema → Privacidad y seguridad → Abrir de todos modos**. [Guía de Apple](https://support.apple.com/es-cl/guide/mac-help/mh40617/mac)
+Ambos paquetes son universales para Apple Silicon e Intel con macOS 14 o posterior.
+
+1. Abre el DMG y arrastra **Trazo** a **Aplicaciones**. Expulsa el disco y abre la app desde **Aplicaciones**. Si descargaste el ZIP, descomprímelo y mueve **Trazo.app** a la misma carpeta.
+2. Los paquetes de prueba con firma local carecen de notarización. Si macOS bloquea la primera apertura y confías en el origen de la descarga, consulta la [guía de Apple](https://support.apple.com/es-cl/guide/mac-help/mh40617/mac).
 3. Pulsa **Nueva captura** y concede a Trazo el permiso de grabación de pantalla. Si macOS pide cerrar y volver a abrir la app, acepta y repite la captura.
 
 ## Compilar y abrir
@@ -37,17 +39,27 @@ bash scripts/build-app.sh
 open build/Trazo.app
 ```
 
-El build genera `build/Trazo.app` para la arquitectura de tu Mac y le aplica una firma ad hoc para uso local. No es todavía una distribución con Developer ID y notarización.
+Este comando genera `build/Trazo.app` para la arquitectura de tu Mac con firma local. Para comprobar la versión instalada, abre el menú de Trazo y elige **Acerca de Trazo**.
 
-Para preparar un ZIP y su checksum SHA-256 después de compilar:
+## Preparar una distribución
+
+Ejecuta desde la raíz del proyecto:
 
 ```sh
-bash scripts/package-release.sh --skip-build
+bash scripts/package-release.sh
 ```
 
-Los archivos se guardan en `build/releases/`. Las [notas de v0.1.1](docs/releases/v0.1.1.md) describen los cambios y cómo verificar la descarga.
+El script compila para Apple Silicon e Intel, genera `build/universal/Trazo.app` y verifica ambas arquitecturas. En `build/releases/` deja un DMG de solo lectura con un enlace a Aplicaciones, un ZIP y sus archivos SHA-256. Para empaquetar la copia local de `build/Trazo.app` usa `--skip-build` después de compilarla.
 
-Para probar:
+Para verificar una descarga, guarda el paquete y su archivo `.sha256` en la misma carpeta. Por ejemplo, para el DMG de la versión 0.2.0:
+
+```sh
+shasum -a 256 -c Trazo-v0.2.0-macos-universal.dmg.sha256
+```
+
+La firma predeterminada es ad hoc. Para firmar la app y el DMG con un certificado de distribución, configura `TRAZO_SIGN_IDENTITY` con el nombre de tu identidad **Developer ID Application** en el llavero. La [notarización de Apple](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution) se realiza por separado. Si adjuntas el comprobante de notarización al DMG, vuelve a calcular su SHA-256 antes de publicarlo.
+
+## Probar Trazo
 
 1. Pulsa **Probar editor** para usar la imagen de ejemplo, o **Nueva captura** para capturar la pantalla.
 2. Arrastra para seleccionar un área en una pantalla.
@@ -58,7 +70,7 @@ Después de copiar, pulsa **Cerrar y no volver a mostrar al copiar** si prefiere
 
 La captura real necesita el permiso de **Grabación de pantalla** de macOS para Trazo. La app explica cómo abrir Ajustes del Sistema si el permiso está denegado. Después de concederlo, macOS puede requerir cerrar y volver a abrir Trazo. Las imágenes se procesan localmente.
 
-Para ajustar el recorte, activa **Selección** y arrastra el interior o una de sus cuatro esquinas. Las anotaciones permanecen sobre la captura congelada mientras cambia el recorte. Si hay varias pantallas, selecciona un área dentro de una; las selecciones que cruzan monitores no están implementadas.
+Al soltar el mouse queda activa **Selección**. Arrastra el interior para mover el recorte o una esquina para cambiar su tamaño. Si ya elegiste otra herramienta, pulsa **V** para volver a Selección. Las anotaciones permanecen sobre la captura congelada mientras cambia el recorte. Si hay varias pantallas, selecciona un área dentro de una; las selecciones que cruzan monitores no están implementadas.
 
 ## Atajos del editor
 
@@ -78,7 +90,7 @@ Mientras editas texto, los comandos de edición actúan sobre el texto; pulsa En
 bash scripts/test.sh
 ```
 
-Ocho pruebas comprueban recortes, inversión del eje vertical, escalas de píxeles, composición de anotaciones, exportación PNG y el historial de deshacer/rehacer. Se compiló y abrió la app en este Mac. Se comprobó visualmente el editor y un PNG de 1020 × 470 píxeles con resaltador, flecha, rectángulo y texto. El permiso y la captura real con ScreenCaptureKit quedan pendientes de prueba por el usuario. Ver [validación y límites](docs/validacion.md).
+Ocho pruebas comprueban recortes, inversión del eje vertical, escalas de píxeles, composición de anotaciones, exportación PNG y el historial de deshacer/rehacer. El flujo de integración continua también monta el DMG y comprueba la firma, las arquitecturas, el enlace a Aplicaciones y las sumas SHA-256. Ver [validación y límites](docs/validacion.md).
 
 ## Estructura
 

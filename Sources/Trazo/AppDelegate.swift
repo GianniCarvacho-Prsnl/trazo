@@ -1,5 +1,6 @@
 import AppKit
 import CaptureCore
+import ScreenCaptureKit
 import UniformTypeIdentifiers
 
 @MainActor
@@ -43,6 +44,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let demo = NSMenuItem(title: "Probar editor…", action: #selector(demoAction), keyEquivalent: "")
         demo.target = self; menu.addItem(demo)
         menu.addItem(.separator())
+        let about = NSMenuItem(title: "Acerca de Trazo", action: #selector(showAbout), keyEquivalent: "")
+        about.target = self
+        menu.addItem(about)
         let quit = NSMenuItem(title: "Salir de Trazo", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         menu.addItem(quit)
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
@@ -75,6 +79,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @objc private func captureAction() { beginCapture() }
     @objc private func demoAction() { beginDemo() }
     @objc private func showWelcome() { cancelCapture(); welcome.show() }
+
+    @objc private func showAbout() {
+        NSApp.activate(ignoringOtherApps: true)
+        NSApp.orderFrontStandardAboutPanel(nil)
+    }
 
     private func beginCapture() {
         guard !capturing else { return }
@@ -236,7 +245,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         welcome.show()
         let alert = NSAlert()
         alert.messageText = "No se pudo capturar la pantalla"
-        alert.informativeText = "Revisa el permiso de Trazo en Ajustes del Sistema → Privacidad y seguridad → Grabación de pantalla. Si acabas de activarlo, puede ser necesario cerrar y volver a abrir Trazo.\n\n\(error.localizedDescription)"
+        let failure = error as NSError
+        guard failure.domain == SCStreamErrorDomain,
+              failure.code == SCStreamError.Code.userDeclined.rawValue else {
+            alert.informativeText = error.localizedDescription
+            alert.addButton(withTitle: "Aceptar")
+            alert.runModal()
+            return
+        }
+        alert.informativeText = "Activa Trazo en Privacidad y seguridad → Grabación de pantalla y audio del sistema. Luego elige Salir de Trazo en la barra de menús y vuelve a abrir la app."
         alert.addButton(withTitle: "Abrir ajustes")
         alert.addButton(withTitle: "Aceptar")
         if alert.runModal() == .alertFirstButtonReturn,
